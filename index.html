@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Pillows">
+  <title>Pillow Rotation</title>
+  <style>
+    * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0d1117;
+      color: #f0f4f8;
+      font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+
+    body.light {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    body.red {
+      background: #000000;
+      color: #b83232;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 38px 14px;
+    }
+
+    .clearfix:after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 12px;
+      padding: 4px 2px;
+    }
+
+    .header-left {
+      float: left;
+    }
+
+    .header-right {
+      float: right;
+      padding-top: 2px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-sub {
+      font-size: 13px;
+      color: #8b9bb0;
+      margin-top: 2px;
+    }
+
+    body.light .app-sub {
+      color: #475569;
+    }
+
+    body.red .app-sub {
+      color: #7d2424;
+    }
+
+    .btn-small {
+      display: inline-block;
+      background: #1b2430;
+      color: #dbe4ee;
+      border: 1px solid #2d3a4b;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 5px;
+      -webkit-appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .btn-small:active {
+      opacity: 0.7;
+    }
+
+    .btn-small.confirming {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fee2e2;
+    }
+
+    body.light .btn-small {
+      background: #ffffff;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+
+    body.light .btn-small.confirming {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    body.red .btn-small {
+      background: #110303;
+      color: #b83232;
+      border-color: #4a1212;
+    }
+
+    body.red .btn-small.confirming {
+      background: #3d0c0c;
+      color: #dc4c4c;
+      border-color: #a62626;
+    }
+
+    /* Progress & Sheets bar */
+    .progress-box {
+      background: #151c25;
+      border: 1px solid #243040;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    body.light .progress-box {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .progress-box {
+      background: #080202;
+      border-color: #360d0d;
+    }
+
+    .progress-meta {
+      font-size: 12px;
+      color: #8b9bb0;
+      margin-bottom: 6px;
+    }
+
+    body.light .progress-meta {
+      color: #475569;
+    }
+
+    body.red .progress-meta {
+      color: #8f2828;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #243040;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    body.light .progress-track {
+      background: #e2e8f0;
+    }
+
+    body.red .progress-track {
+      background: #210707;
+    }
+
+    .progress-fill {
+      height: 8px;
+      width: 0%;
+      background: #38bdf8;
+      border-radius: 4px;
+      -webkit-transition: width 0.2s ease;
+      transition: width 0.2s ease;
+    }
+
+    body.red .progress-fill {
+      background: #8f2424;
+    }
+
+    .sheets-row {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid #202b3a;
+      font-size: 13px;
+      color: #a9b8ca;
+      line-height: 28px;
+    }
+
+    body.light .sheets-row {
+      border-top-color: #e2e8f0;
+      color: #334155;
+    }
+
+    body.red .sheets-row {
+      border-top-color: #290909;
+      color: #8f2828;
+    }
+
+    .sheets-due {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    body.light .sheets-due {
+      color: #b45309;
+    }
+
+    body.red .sheets-due {
+      color: #d94646;
+    }
+
+    .sheets-btn {
+      float: right;
+      padding: 4px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 1px;
+      margin-left: 8px;
+    }
+
+    /* Banner */
+    .banner {
+      display: none;
+      background: #2e2410;
+      border: 1px solid #a16207;
+      color: #fef08a;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    body.light .banner {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
+    body.red .banner {
+      background: #1a0404;
+      border-color: #7a1c1c;
+      color: #cc3f3f;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: #151c25;
+      border: 2px solid #2d3a4b;
+      border-radius: 14px;
+      padding: 16px 18px 15px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    body.light .hero {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .hero {
+      background: #080202;
+      border-color: #4f1414;
+    }
+
+    .hero.logged {
+      background: #111b19;
+      border-color: #2f855a;
+    }
+
+    body.light .hero.logged {
+      background: #f0fdf4;
+      border-color: #16a34a;
+    }
+
+    body.red .hero.logged {
+      background: #070101;
+      border-color: #3d1212;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8b9bb0;
+      margin-bottom: 8px;
+    }
+
+    body.light .hero-eyebrow {
+      color: #64748b;
+    }
+
+    body.red .hero-eyebrow {
+      color: #8f2828;
+    }
+
+    .hero.logged .hero-eyebrow {
+      color: #6ee7b7;
+    }
+
+    body.light .hero.logged .hero-eyebrow {
+      color: #15803d;
+    }
+
+    body.red .hero.logged .hero-eyebrow {
+      color: #b83232;
+    }
+
+    .hero-svg-wrap {
+      margin: 0 auto 8px auto;
+      width: 164px;
+      height: 86px;
+    }
+
+    .hero-pillow-name {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .hero-side-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 15px;
+      font-weight: 700;
+      background: #243040;
+      color: #f8fafc;
+    }
+
+    body.light .hero-side-pill {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    body.red .hero-side-pill {
+      background: #240707;
+      color: #cc3b3b;
+    }
+
+    .hero-side-desc {
+      font-size: 15px;
+      color: #b7c5d6;
+      margin-top: 7px;
+    }
+
+    body.light .hero-side-desc {
+      color: #334155;
+    }
+
+    body.red .hero-side-desc {
+      color: #9e2d2d;
+    }
+
+    .hero-next {
+      font-size: 13px;
+      color: #8b9bb0;
+      margin-top: 5px;
+    }
+
+    body.light .hero-next {
+      color: #64748b;
+    }
+
+    body.red .hero-next {
+      color: #782020;
+    }
+
+    .hero-warning {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #292014;
+      border: 1px solid #92400e;
+      color: #fde68a;
+      font-size: 13px;
+    }
+
+    body.light .hero-warning {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    body.red .hero-warning {
+      background: #1a0404;
+      border-color: #6e1a1a;
+      color: #c93b3b;
+    }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px 14px;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      border-radius: 11px;
+      background: #38bdf8;
+      color: #082f49;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .btn-primary:active {
+      opacity: 0.78;
+    }
+
+    .btn-primary.logged-btn {
+      background: #1f332c;
+      color: #9ae6b4;
+      border: 1px solid #2f855a;
+    }
+
+    body.light .btn-primary.logged-btn {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    body.red .btn-primary {
+      background: #4f1212;
+      color: #e05252;
+      border: 1px solid #7d2020;
+    }
+
+    body.red .btn-primary.logged-btn {
+      background: #170505;
+      color: #9e2c2c;
+      border: 1px solid #421111;
+    }
+
+    .btn-primary.confirming {
+      background: #7f1d1d;
+      color: #fee2e2;
+      border: 1px solid #ef4444;
+    }
+
+    body.red .btn-primary.confirming {
+      background: #3d0c0c;
+      color: #e66060;
+      border-color: #a62626;
+    }
+
+    .action-row {
+      margin: 10px -4px 0 -4px;
+    }
+
+    .action-col {
+      float: left;
+      width: 50%;
+      padding: 0 4px;
+    }
+
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid #2d3a4b;
+      background: #1b2430;
+      color: #dbe4ee;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .btn-secondary:active {
+      opacity: 0.72;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .btn-secondary.confirming {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fee2e2;
+    }
+
+    body.light .btn-secondary {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    body.light .btn-secondary.confirming {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    body.red .btn-secondary {
+      background: #0f0303;
+      border-color: #3d1010;
+      color: #a82d2d;
+    }
+
+    body.red .btn-secondary.confirming {
+      background: #360a0a;
+      border-color: #9e2626;
+      color: #de5454;
+    }
+
+    /* Section Labels */
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8b9bb0;
+      margin: 14px 2px 6px 2px;
+    }
+
+    body.light .section-label {
+      color: #64748b;
+    }
+
+    body.red .section-label {
+      color: #7d2222;
+    }
+
+    /* Daily Checks (Morning & Bedtime) */
+    .checks-wrap {
+      margin: 0 -6px 6px -6px;
+    }
+
+    .checks-col {
+      float: left;
+      width: 50%;
+      padding: 0 6px 8px 6px;
+    }
+
+    @media (max-width: 540px) {
+      .checks-col {
+        width: 100%;
+      }
+    }
+
+    .checks-card {
+      background: #151c25;
+      border: 1px solid #243040;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    body.light .checks-card {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .checks-card {
+      background: #080202;
+      border-color: #360d0d;
+    }
+
+    .checks-head {
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .checks-sub {
+      float: right;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8b9bb0;
+    }
+
+    body.light .checks-sub {
+      color: #64748b;
+    }
+
+    body.red .checks-sub {
+      color: #752020;
+    }
+
+    .check-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid #243040;
+      background: #1b2430;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .check-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-btn:active {
+      opacity: 0.72;
+    }
+
+    body.light .check-btn {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.red .check-btn {
+      background: #0d0202;
+      border-color: #330c0c;
+      color: #a82d2d;
+    }
+
+    .check-btn.done {
+      background: #13221c;
+      border-color: #276749;
+      color: #9ae6b4;
+    }
+
+    body.light .check-btn.done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    body.red .check-btn.done {
+      background: #140404;
+      border-color: #5c1717;
+      color: #752020;
+    }
+
+    .check-btn.done .check-text {
+      text-decoration: line-through;
+    }
+
+    .check-mark-box {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      line-height: 18px;
+      text-align: center;
+      border-radius: 5px;
+      border: 2px solid #64748b;
+      margin-right: 9px;
+      vertical-align: top;
+      font-size: 13px;
+      font-weight: 800;
+      color: transparent;
+    }
+
+    .check-btn.done .check-mark-box {
+      background: #2f855a;
+      border-color: #2f855a;
+      color: #f0fff4;
+    }
+
+    body.light .check-btn.done .check-mark-box {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    body.red .check-mark-box {
+      border-color: #6b1c1c;
+    }
+
+    body.red .check-btn.done .check-mark-box {
+      background: #5c1717;
+      border-color: #5c1717;
+      color: #cc4141;
+    }
+
+    .dot-mark {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      border: 2px solid #64748b;
+      margin: 2px 10px 0 1px;
+      vertical-align: top;
+    }
+
+    .check-btn.done .dot-mark {
+      background: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    body.light .check-btn.done .dot-mark {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    body.red .dot-mark {
+      border-color: #6b1c1c;
+    }
+
+    body.red .check-btn.done .dot-mark {
+      background: #7d2020;
+      border-color: #7d2020;
+    }
+
+    .bedtime-btn.done {
+      background: #142230;
+      border-color: #285e8e;
+      color: #bae6fd;
+    }
+
+    body.light .bedtime-btn.done {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    body.red .bedtime-btn.done {
+      background: #140404;
+      border-color: #5c1717;
+      color: #752020;
+    }
+
+    /* 2x2 Pillow Grid */
+    .grid-wrap {
+      margin: 0 -6px;
+    }
+
+    .pillow-col {
+      float: left;
+      width: 50%;
+      padding: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .pillow-col {
+        width: 100%;
+      }
+    }
+
+    .pillow-card {
+      background: #151c25;
+      border: 1px solid #243040;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    body.light .pillow-card {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .pillow-card {
+      background: #080202;
+      border-color: #360d0d;
+    }
+
+    .pillow-card-head {
+      margin-bottom: 10px;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 6px;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+
+    .pillow-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .sides-row {
+      margin: 0 -4px;
+    }
+
+    .side-col {
+      float: left;
+      width: 50%;
+      padding: 0 4px;
+    }
+
+    .side-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 9px;
+      border-radius: 9px;
+      border: 1px solid #2d3a4b;
+      background: #1b2430;
+      color: #e2e8f0;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .side-btn:active {
+      opacity: 0.72;
+    }
+
+    body.light .side-btn {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.red .side-btn {
+      background: #0d0202;
+      border-color: #330c0c;
+      color: #a82d2d;
+    }
+
+    .side-btn.used {
+      background: #11161d;
+      border-color: #1f2937;
+      color: #6b7c93;
+    }
+
+    body.light .side-btn.used {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    body.red .side-btn.used {
+      background: #050101;
+      border-color: #210707;
+      color: #5c1818;
+    }
+
+    .side-btn-top {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .side-btn-cue {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-btn.used .side-btn-cue {
+      color: #5a697d;
+    }
+
+    body.light .side-btn-cue {
+      color: #475569;
+    }
+
+    body.red .side-btn-cue {
+      color: #782020;
+    }
+
+    body.red .side-btn.used .side-btn-cue {
+      color: #471212;
+    }
+
+    .side-btn-state {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
+      color: #94a3b8;
+    }
+
+    /* Settings Panel */
+    .settings-panel {
+      display: none;
+      background: #151c25;
+      border: 1px solid #2d3a4b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    body.light .settings-panel {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .settings-panel {
+      background: #080202;
+      border-color: #471212;
+    }
+
+    .settings-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .settings-subhead {
+      margin: 14px 0 6px 0;
+      padding-top: 10px;
+      border-top: 1px solid #243040;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #8b9bb0;
+    }
+
+    body.light .settings-subhead {
+      border-top-color: #e2e8f0;
+      color: #475569;
+    }
+
+    body.red .settings-subhead {
+      border-top-color: #2e0a0a;
+      color: #8f2828;
+    }
+
+    .editor-row {
+      border-top: 1px solid #202b3a;
+      padding: 9px 0 4px 0;
+    }
+
+    body.light .editor-row {
+      border-top-color: #e2e8f0;
+    }
+
+    body.red .editor-row {
+      border-top-color: #240707;
+    }
+
+    .editor-label {
+      display: block;
+      font-size: 12px;
+      color: #8b9bb0;
+      margin-bottom: 4px;
+    }
+
+    body.light .editor-label {
+      color: #475569;
+    }
+
+    body.red .editor-label {
+      color: #822323;
+    }
+
+    .text-input, .select-input, .backup-area {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 14px;
+      border-radius: 7px;
+      border: 1px solid #2d3a4b;
+      background: #0d1117;
+      color: #f0f4f8;
+      margin-bottom: 8px;
+      -webkit-appearance: none;
+    }
+
+    body.light .text-input, body.light .select-input, body.light .backup-area {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.red .text-input, body.red .select-input, body.red .backup-area {
+      background: #050101;
+      border-color: #421111;
+      color: #b83232;
+    }
+
+    .backup-area {
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      height: 112px;
+      resize: vertical;
+    }
+
+    .backup-status {
+      font-size: 12px;
+      min-height: 18px;
+      margin-top: 4px;
+      color: #6ee7b7;
+    }
+
+    .backup-status.err {
+      color: #fca5a5;
+    }
+
+    body.light .backup-status {
+      color: #15803d;
+    }
+
+    body.light .backup-status.err {
+      color: #b91c1c;
+    }
+
+    body.red .backup-status {
+      color: #c93b3b;
+    }
+
+    .input-pair {
+      margin: 0 -4px;
+    }
+
+    .input-col {
+      float: left;
+      width: 50%;
+      padding: 0 4px;
+    }
+
+    .input-col-3 {
+      float: left;
+      width: 33.33%;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 520px) {
+      .input-col-3 {
+        width: 100%;
+      }
+    }
+
+    .swatch-row {
+      margin-bottom: 8px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      margin-right: 8px;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.selected {
+      border-color: #ffffff;
+    }
+
+    body.light .swatch.selected {
+      border-color: #0f172a;
+    }
+
+    body.red .swatch.selected {
+      border-color: #d94646;
+    }
+
+    /* History */
+    .history-box {
+      background: #151c25;
+      border: 1px solid #243040;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    body.light .history-box {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.red .history-box {
+      background: #080202;
+      border-color: #360d0d;
+    }
+
+    .history-item {
+      padding: 7px 0;
+      border-bottom: 1px solid #202a38;
+      font-size: 14px;
+    }
+
+    body.light .history-item {
+      border-bottom-color: #e2e8f0;
+    }
+
+    body.red .history-item {
+      border-bottom-color: #210707;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-date {
+      color: #8b9bb0;
+      font-size: 13px;
+      float: right;
+    }
+
+    body.light .history-date {
+      color: #64748b;
+    }
+
+    body.red .history-date {
+      color: #782020;
+    }
+
+    .empty-msg {
+      color: #8b9bb0;
+      font-size: 14px;
+      padding: 6px 0;
+    }
+
+    body.red .empty-msg {
+      color: #782020;
+    }
+
+    .storage-note {
+      font-size: 12px;
+      color: #8b9bb0;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    body.red .storage-note {
+      color: #6e1c1c;
+    }
+
+    /* Idle Nightstand Red-Shift Clock Overlay */
+    .idle-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000000;
+      z-index: 9999;
+      cursor: pointer;
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .idle-table {
+      display: table;
+      width: 100%;
+      height: 100%;
+    }
+
+    .idle-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .idle-shift {
+      display: inline-block;
+      -webkit-transition: -webkit-transform 1.2s ease;
+      transition: transform 1.2s ease;
+    }
+
+    .idle-time {
+      font-size: 128px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .idle-ampm {
+      font-size: 28px;
+      font-weight: 600;
+      margin-left: 8px;
+      vertical-align: baseline;
+    }
+
+    .idle-date {
+      font-size: 22px;
+      font-weight: 500;
+      margin-top: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .idle-badge {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid #3d0c0c;
+    }
+
+    .idle-morning {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .idle-hint {
+      margin-top: 28px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Brightness presets for Red Clock */
+    .idle-overlay.dim-1 { color: #5c1111; }
+    .idle-overlay.dim-1 .idle-badge { color: #6e1616; border-color: #2e0808; }
+    .idle-overlay.dim-1 .idle-morning { color: #6e1616; }
+    .idle-overlay.dim-1 .idle-hint { color: #2b0707; }
+
+    .idle-overlay.dim-2 { color: #8c1d1d; }
+    .idle-overlay.dim-2 .idle-badge { color: #a32626; border-color: #4a1111; }
+    .idle-overlay.dim-2 .idle-morning { color: #9c2424; }
+    .idle-overlay.dim-2 .idle-hint { color: #400c0c; }
+
+    .idle-overlay.dim-3 { color: #c42b2b; }
+    .idle-overlay.dim-3 .idle-badge { color: #db3b3b; border-color: #661919; }
+    .idle-overlay.dim-3 .idle-morning { color: #cf3434; }
+    .idle-overlay.dim-3 .idle-hint { color: #591414; }
+
+    @media (max-width: 540px) {
+      .idle-time {
+        font-size: 76px;
+      }
+      .idle-ampm {
+        font-size: 18px;
+      }
+      .idle-date {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body ontouchstart="">
+  <div class="wrap">
+    <div class="header clearfix">
+      <div class="header-left">
+        <h1 class="app-title">Pillow Rotation</h1>
+        <div class="app-sub" id="progressSub">Night 1 of 8</div>
+      </div>
+      <div class="header-right">
+        <button type="button" class="btn-small" id="clockBtn">Clock</button>
+        <button type="button" class="btn-small" id="themeBtn">Theme: Dark</button>
+        <button type="button" class="btn-small" id="settingsBtn">Edit</button>
+      </div>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+      <h2 class="settings-title">Settings &amp; Backup</h2>
+
+      <div class="settings-subhead" style="border-top:none; margin-top:4px; padding-top:0;">Nightstand &amp; Rollover</div>
+      <div class="input-pair clearfix">
+        <div class="input-col">
+          <label class="editor-label" for="optRollover">Day Rollover Hour</label>
+          <select class="select-input" id="optRollover">
+            <option value="4">4:00 AM</option>
+            <option value="5">5:00 AM</option>
+            <option value="6">6:00 AM</option>
+          </select>
+        </div>
+        <div class="input-col">
+          <label class="editor-label" for="optIdle">Idle Red Clock Timeout</label>
+          <select class="select-input" id="optIdle">
+            <option value="0">Off (Manual only)</option>
+            <option value="20">20 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-pair clearfix">
+        <div class="input-col">
+          <label class="editor-label" for="optClock24">Clock Format</label>
+          <select class="select-input" id="optClock24">
+            <option value="0">12-hour (AM/PM)</option>
+            <option value="1">24-hour</option>
+          </select>
+        </div>
+        <div class="input-col">
+          <label class="editor-label" for="optClockDim">Idle Clock Brightness</label>
+          <select class="select-input" id="optClockDim">
+            <option value="1">Very Dim</option>
+            <option value="2">Dim</option>
+            <option value="3">Brighter</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-subhead">Sheets / Laundry Cadence</div>
+      <div class="input-pair clearfix">
+        <div class="input-col">
+          <label class="editor-label" for="optSheetsDays">Wash Sheets Every (Days)</label>
+          <input type="number" min="1" max="90" class="text-input" id="optSheetsDays" value="14">
+        </div>
+        <div class="input-col">
+          <label class="editor-label">&nbsp;</label>
+          <button type="button" class="btn-secondary" id="clearHistoryBtn" style="padding:9px 10px;">Clear Night Log</button>
+        </div>
+      </div>
+
+      <div class="settings-subhead">Daily Check Labels</div>
+      <div class="input-pair clearfix">
+        <div class="input-col">
+          <label class="editor-label" for="optMorning0">Morning Check 1</label>
+          <input type="text" class="text-input" id="optMorning0" value="Water">
+        </div>
+        <div class="input-col">
+          <label class="editor-label" for="optMorning1">Morning Check 2</label>
+          <input type="text" class="text-input" id="optMorning1" value="Medication">
+        </div>
+      </div>
+      <div class="input-pair clearfix">
+        <div class="input-col-3">
+          <label class="editor-label" for="optBedtime0">Bedtime Dot 1</label>
+          <input type="text" class="text-input" id="optBedtime0" value="Alarm set">
+        </div>
+        <div class="input-col-3">
+          <label class="editor-label" for="optBedtime1">Bedtime Dot 2</label>
+          <input type="text" class="text-input" id="optBedtime1" value="Water">
+        </div>
+        <div class="input-col-3">
+          <label class="editor-label" for="optBedtime2">Bedtime Dot 3</label>
+          <input type="text" class="text-input" id="optBedtime2" value="Charger / plug">
+        </div>
+      </div>
+
+      <div class="settings-subhead">Customize Pillows &amp; Sides</div>
+      <div id="pillowEditors"></div>
+
+      <div class="action-row clearfix">
+        <div class="action-col">
+          <button type="button" class="btn-primary" id="saveSettingsBtn" style="margin-top:6px; padding:12px 10px; font-size:15px;">Save Changes</button>
+        </div>
+        <div class="action-col">
+          <button type="button" class="btn-secondary" id="closeSettingsBtn" style="margin-top:6px; padding:12px 10px;">Cancel</button>
+        </div>
+      </div>
+
+      <div class="settings-subhead">Backup &amp; Restore (JSON)</div>
+      <textarea class="backup-area" id="backupText" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="input-pair clearfix">
+        <div class="input-col-3">
+          <button type="button" class="btn-secondary" id="refreshBackupBtn" style="padding:8px 6px; font-size:13px; margin-bottom:6px;">Refresh JSON</button>
+        </div>
+        <div class="input-col-3">
+          <button type="button" class="btn-secondary" id="selectBackupBtn" style="padding:8px 6px; font-size:13px; margin-bottom:6px;">Select All</button>
+        </div>
+        <div class="input-col-3">
+          <button type="button" class="btn-secondary" id="importBackupBtn" style="padding:8px 6px; font-size:13px; margin-bottom:6px;">Import JSON</button>
+        </div>
+      </div>
+      <div class="backup-status" id="backupStatus"></div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-meta clearfix">
+        <span style="float:left;" id="progressCount">0 of 8 surfaces used</span>
+        <span style="float:right;" id="progressRemaining">8 fresh left</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="sheets-row clearfix">
+        <button type="button" class="btn-small sheets-btn" id="sheetsResetBtn">Fresh Sheets</button>
+        <span id="sheetsText">Sheets: Day 1 of 14</span>
+      </div>
+    </div>
+
+    <div class="banner" id="cycleBanner">
+      All 8 pillow surfaces have been used. Time for fresh pillowcases&mdash;tap <strong>Fresh Cases (Reset)</strong> below to start a new cycle.
+    </div>
+
+    <div class="hero" id="heroCard">
+      <div class="hero-eyebrow" id="heroEyebrow">Tonight&rsquo;s Surface</div>
+      <div class="hero-svg-wrap" id="heroSvgWrap"></div>
+      <h2 class="hero-pillow-name" id="heroPillowName">Pillow 1</h2>
+      <div class="hero-side-pill" id="heroSideBadge">Side A</div>
+      <div class="hero-side-desc" id="heroSideDesc">Tag / seam side</div>
+      <div class="hero-next" id="heroNext">Up next: Pillow 1 &middot; Side B</div>
+      <div class="hero-warning" id="heroWarning"></div>
+
+      <button type="button" class="btn-primary" id="doneBtn">Mark Tonight Done &rarr;</button>
+
+      <div class="action-row clearfix">
+        <div class="action-col">
+          <button type="button" class="btn-secondary" id="undoBtn" disabled>Undo Last</button>
+        </div>
+        <div class="action-col">
+          <button type="button" class="btn-secondary" id="resetBtn">Fresh Cases (Reset)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Daily Checks</div>
+    <div class="checks-wrap clearfix">
+      <div class="checks-col">
+        <div class="checks-card">
+          <div class="checks-head clearfix">
+            <span>Morning</span>
+            <span class="checks-sub" id="checksSubMorning">Resets 5 AM</span>
+          </div>
+          <div id="morningList"></div>
+        </div>
+      </div>
+      <div class="checks-col">
+        <div class="checks-card">
+          <div class="checks-head clearfix">
+            <span>Bedtime</span>
+            <span class="checks-sub" id="checksSubBedtime">Resets 5 AM</span>
+          </div>
+          <div id="bedtimeList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">All 4 Pillows (Tap any side to jump)</div>
+    <div class="grid-wrap clearfix" id="pillowGrid"></div>
+
+    <div class="section-label">Recent Nights</div>
+    <div class="history-box" id="historyBox"></div>
+
+    <div class="storage-note" id="storageNote">Saved locally on this device.</div>
+  </div>
+
+  <!-- Full-screen Red-Shift Idle Clock Overlay -->
+  <div class="idle-overlay dim-2" id="idleOverlay" onclick="">
+    <div class="idle-table">
+      <div class="idle-cell">
+        <div class="idle-shift" id="idleShift">
+          <div>
+            <span class="idle-time" id="idleTime">12:00</span><span class="idle-ampm" id="idleAmPm"></span>
+          </div>
+          <div class="idle-date" id="idleDate">Sat Dec 26</div>
+          <div class="idle-badge" id="idlePillow">Pillow 1 &middot; Side A</div>
+          <div class="idle-morning" id="idleMorning"></div>
+          <div class="idle-hint">Tap anywhere to wake</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'pillow_rotation_v1';
+      var PALETTE = ['#38bdf8', '#34d399', '#f59e0b', '#a78bfa', '#fb7185', '#2dd4bf'];
+      var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var THEMES = ['dark', 'red', 'light'];
+      var SHIFT_OFFSETS = [
+        [0, 0], [14, -10], [-16, 8], [10, 16],
+        [-12, -14], [18, 4], [-8, 14], [-18, -6], [6, -18]
+      ];
+
+      var resetConfirming = false;
+      var resetTimer = null;
+      var sheetsConfirming = false;
+      var sheetsTimer = null;
+      var clearConfirming = false;
+      var clearTimer = null;
+      var doneConfirming = false;
+      var doneTimer = null;
+      var importConfirming = false;
+      var importTimer = null;
+
+      var settingsOpen = false;
+      var storageAvailable = true;
+      var tempColors = [];
+
+      var isIdle = false;
+      var lastActivityMs = (new Date()).getTime();
+      var lastShiftMs = lastActivityMs;
+      var shiftIdx = 0;
+      var ignoreClicksUntil = 0;
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function trimStr(str) {
+        return String(str || '').replace(/^\s+|\s+$/g, '');
+      }
+
+      function getCalendarDateObj(d) {
+        return {
+          short: MONTHS[d.getMonth()] + ' ' + d.getDate(),
+          full: DAYS[d.getDay()] + ' ' + MONTHS[d.getMonth()] + ' ' + d.getDate(),
+          iso: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+        };
+      }
+
+      function getSleepDateInfo(rolloverHour) {
+        var rh = typeof rolloverHour === 'number' ? rolloverHour : state.rolloverHour;
+        var d = new Date();
+        if (d.getHours() < rh) {
+          d.setDate(d.getDate() - 1);
+        }
+        return getCalendarDateObj(d);
+      }
+
+      function parseIsoToUtcMs(iso) {
+        if (!iso || typeof iso !== 'string') { return null; }
+        var parts = iso.split('-');
+        if (parts.length !== 3) { return null; }
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var day = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(day)) { return null; }
+        return Date.UTC(y, m - 1, day);
+      }
+
+      function getSheetsDayNumber(todayIso) {
+        var startMs = parseIsoToUtcMs(state.sheetsStartIso);
+        var todayMs = parseIsoToUtcMs(todayIso);
+        if (startMs === null || todayMs === null) { return 1; }
+        var diff = Math.floor((todayMs - startMs) / 86400000);
+        return diff < 0 ? 1 : diff + 1;
+      }
+
+      function getDefaultState() {
+        var todayIso = getSleepDateInfo(5).iso;
+        return {
+          pillows: [
+            { name: 'Pillow 1', color: '#38bdf8', sideA: 'Tag / seam side', sideB: 'Smooth side' },
+            { name: 'Pillow 2', color: '#34d399', sideA: 'Tag / seam side', sideB: 'Smooth side' },
+            { name: 'Pillow 3', color: '#f59e0b', sideA: 'Tag / seam side', sideB: 'Smooth side' },
+            { name: 'Pillow 4', color: '#a78bfa', sideA: 'Tag / seam side', sideB: 'Smooth side' }
+          ],
+          currentIndex: 0,
+          used: {},
+          cycleComplete: false,
+          history: [],
+          undoStack: [],
+          theme: 'dark',
+          rolloverHour: 5,
+          idleSeconds: 30,
+          clock24h: false,
+          clockDim: 2,
+          sheetsStartIso: todayIso,
+          sheetsCycleDays: 14,
+          morningItems: ['Water', 'Medication'],
+          morningChecks: [false, false],
+          bedtimeItems: ['Alarm set', 'Water', 'Charger / plug'],
+          bedtimeChecks: [false, false, false],
+          lastCheckDateIso: todayIso,
+          lastLoggedSleepDate: ''
+        };
+      }
+
+      function normalizeState(raw) {
+        var def = getDefaultState();
+        if (!raw || typeof raw !== 'object') {
+          return def;
+        }
+        var out = getDefaultState();
+        var i;
+
+        if (raw.pillows && raw.pillows.length === 4) {
+          out.pillows = [];
+          for (i = 0; i < 4; i++) {
+            var rp = raw.pillows[i] || {};
+            out.pillows.push({
+              name: trimStr(rp.name) || def.pillows[i].name,
+              color: rp.color || def.pillows[i].color,
+              sideA: trimStr(rp.sideA) || def.pillows[i].sideA,
+              sideB: trimStr(rp.sideB) || def.pillows[i].sideB
+            });
+          }
+        }
+
+        if (typeof raw.currentIndex === 'number' && raw.currentIndex >= 0 && raw.currentIndex <= 7) {
+          out.currentIndex = Math.floor(raw.currentIndex);
+        }
+        out.used = (raw.used && typeof raw.used === 'object') ? cloneObj(raw.used) : {};
+        out.cycleComplete = Boolean(raw.cycleComplete);
+        out.history = (raw.history && raw.history.length >= 0) ? cloneObj(raw.history) : [];
+        out.undoStack = (raw.undoStack && raw.undoStack.length >= 0) ? cloneObj(raw.undoStack) : [];
+
+        if (raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'red') {
+          out.theme = raw.theme;
+        }
+
+        if (raw.rolloverHour === 4 || raw.rolloverHour === 5 || raw.rolloverHour === 6) {
+          out.rolloverHour = raw.rolloverHour;
+        }
+        if (raw.idleSeconds === 0 || raw.idleSeconds === 20 || raw.idleSeconds === 30 || raw.idleSeconds === 60) {
+          out.idleSeconds = raw.idleSeconds;
+        }
+        out.clock24h = Boolean(raw.clock24h);
+        if (raw.clockDim === 1 || raw.clockDim === 2 || raw.clockDim === 3) {
+          out.clockDim = raw.clockDim;
+        }
+
+        var effIso = getSleepDateInfo(out.rolloverHour).iso;
+        out.sheetsStartIso = (parseIsoToUtcMs(raw.sheetsStartIso) !== null) ? raw.sheetsStartIso : effIso;
+        if (typeof raw.sheetsCycleDays === 'number' && raw.sheetsCycleDays >= 1 && raw.sheetsCycleDays <= 90) {
+          out.sheetsCycleDays = Math.floor(raw.sheetsCycleDays);
+        }
+
+        if (raw.morningItems && raw.morningItems.length === 2) {
+          out.morningItems = [
+            trimStr(raw.morningItems[0]) || 'Water',
+            trimStr(raw.morningItems[1]) || 'Medication'
+          ];
+        }
+        if (raw.morningChecks && raw.morningChecks.length === 2) {
+          out.morningChecks = [Boolean(raw.morningChecks[0]), Boolean(raw.morningChecks[1])];
+        }
+
+        if (raw.bedtimeItems && raw.bedtimeItems.length === 3) {
+          out.bedtimeItems = [
+            trimStr(raw.bedtimeItems[0]) || 'Alarm set',
+            trimStr(raw.bedtimeItems[1]) || 'Water',
+            trimStr(raw.bedtimeItems[2]) || 'Charger / plug'
+          ];
+        }
+        if (raw.bedtimeChecks && raw.bedtimeChecks.length === 3) {
+          out.bedtimeChecks = [
+            Boolean(raw.bedtimeChecks[0]),
+            Boolean(raw.bedtimeChecks[1]),
+            Boolean(raw.bedtimeChecks[2])
+          ];
+        }
+
+        out.lastCheckDateIso = (parseIsoToUtcMs(raw.lastCheckDateIso) !== null) ? raw.lastCheckDateIso : effIso;
+
+        if (typeof raw.lastLoggedSleepDate === 'string') {
+          out.lastLoggedSleepDate = raw.lastLoggedSleepDate;
+        } else if (out.history.length > 0 && out.history[0] && out.history[0].iso) {
+          out.lastLoggedSleepDate = out.history[0].iso;
+        }
+
+        return out;
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return getDefaultState();
+          }
+          var parsed = JSON.parse(raw);
+          return normalizeState(parsed);
+        } catch (e) {
+          storageAvailable = false;
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          storageAvailable = false;
+        }
+      }
+
+      function isClickBlocked() {
+        return (new Date()).getTime() < ignoreClicksUntil;
+      }
+
+      function checkRollover() {
+        var effIso = getSleepDateInfo().iso;
+        if (state.lastCheckDateIso !== effIso) {
+          state.lastCheckDateIso = effIso;
+          state.morningChecks = [false, false];
+          state.bedtimeChecks = [false, false, false];
+          cancelDoneConfirm();
+          saveState();
+          return true;
+        }
+        return false;
+      }
+
+      function countUsed() {
+        var n = 0;
+        for (var i = 0; i < 8; i++) {
+          if (state.used[String(i)]) { n++; }
+        }
+        return n;
+      }
+
+      function findNextUnused(fromIdx) {
+        for (var step = 1; step <= 8; step++) {
+          var cand = (fromIdx + step) % 8;
+          if (!state.used[String(cand)]) {
+            return cand;
+          }
+        }
+        return -1;
+      }
+
+      function getSurfaceInfo(idx) {
+        var pIdx = Math.floor(idx / 2);
+        var isB = (idx % 2 === 1);
+        var p = state.pillows[pIdx];
+        return {
+          pIdx: pIdx,
+          name: p.name,
+          color: p.color,
+          side: isB ? 'B' : 'A',
+          sideLabel: isB ? p.sideB : p.sideA
+        };
+      }
+
+      function isTonightLogged() {
+        return Boolean(state.lastLoggedSleepDate && state.lastLoggedSleepDate === getSleepDateInfo().iso);
+      }
+
+      function pushUndo() {
+        state.undoStack.push({
+          currentIndex: state.currentIndex,
+          used: cloneObj(state.used),
+          cycleComplete: state.cycleComplete,
+          history: cloneObj(state.history),
+          lastLoggedSleepDate: state.lastLoggedSleepDate
+        });
+        if (state.undoStack.length > 12) {
+          state.undoStack.shift();
+        }
+      }
+
+      function buildPillowSvg(color, sideLetter) {
+        var isRed = state.theme === 'red';
+        var strokeCol = isRed ? '#992222' : color;
+        var fillBody = state.theme === 'light' ? '#f8fafc' : (isRed ? '#0d0202' : '#1e293b');
+        var textColor = state.theme === 'light' ? '#0f172a' : (isRed ? '#cc3b3b' : '#f8fafc');
+        var seam = '';
+        if (sideLetter === 'A') {
+          seam = '<line x1="28" y1="20" x2="28" y2="66" stroke="' + strokeCol + '" stroke-width="2" stroke-dasharray="4,4" />' +
+                 '<rect x="12" y="35" width="9" height="16" rx="2" fill="' + strokeCol + '" />';
+        }
+        return '<svg width="164" height="86" viewBox="0 0 164 86" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="18" y="9" width="128" height="68" rx="20" ry="20" fill="' + fillBody + '" stroke="' + strokeCol + '" stroke-width="4" />' +
+          seam +
+          '<text x="82" y="53" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="800" fill="' + textColor + '">' +
+          sideLetter +
+          '</text></svg>';
+      }
+
+      function themeLabel() {
+        if (state.theme === 'red') { return 'Theme: Red'; }
+        if (state.theme === 'light') { return 'Theme: Light'; }
+        return 'Theme: Dark';
+      }
+
+      function renderDailyChecks() {
+        var resetLabel = 'Resets ' + state.rolloverHour + ' AM';
+        document.getElementById('checksSubMorning').textContent = resetLabel;
+        document.getElementById('checksSubBedtime').textContent = resetLabel;
+
+        var mHtml = '';
+        var i;
+        for (i = 0; i < 2; i++) {
+          var mDone = state.morningChecks[i];
+          mHtml += '<button type="button" class="check-btn' + (mDone ? ' done' : '') + '" data-kind="morning" data-i="' + i + '">';
+          mHtml += '<span class="check-mark-box">' + (mDone ? '&#10003;' : '&nbsp;') + '</span>';
+          mHtml += '<span class="check-text">' + escapeHtml(state.morningItems[i]) + '</span>';
+          mHtml += '</button>';
+        }
+        var mBox = document.getElementById('morningList');
+        mBox.innerHTML = mHtml;
+
+        var bHtml = '';
+        for (i = 0; i < 3; i++) {
+          var bDone = state.bedtimeChecks[i];
+          bHtml += '<button type="button" class="check-btn bedtime-btn' + (bDone ? ' done' : '') + '" data-kind="bedtime" data-i="' + i + '">';
+          bHtml += '<span class="dot-mark"></span>';
+          bHtml += '<span class="check-text">' + escapeHtml(state.bedtimeItems[i]) + '</span>';
+          bHtml += '</button>';
+        }
+        var bBox = document.getElementById('bedtimeList');
+        bBox.innerHTML = bHtml;
+
+        var bindChecks = function (container) {
+          var btns = container.getElementsByTagName('button');
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].onclick = function () {
+              if (isClickBlocked()) { return; }
+              checkRollover();
+              var kind = this.getAttribute('data-kind');
+              var idx = parseInt(this.getAttribute('data-i'), 10);
+              if (kind === 'morning') {
+                state.morningChecks[idx] = !state.morningChecks[idx];
+              } else {
+                state.bedtimeChecks[idx] = !state.bedtimeChecks[idx];
+              }
+              saveState();
+              renderDailyChecks();
+              updateIdleDisplay();
+            };
+          }
+        };
+        bindChecks(mBox);
+        bindChecks(bBox);
+      }
+
+      function render() {
+        var isRed = state.theme === 'red';
+        var isLight = state.theme === 'light';
+        document.body.className = isLight ? 'light' : (isRed ? 'red' : '');
+        document.getElementById('themeBtn').textContent = themeLabel();
+
+        var dInfo = getSleepDateInfo();
+        var usedCount = countUsed();
+        var remaining = 8 - usedCount;
+        var pct = Math.round((usedCount / 8) * 100);
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressCount').textContent = usedCount + ' of 8 surfaces used';
+        document.getElementById('progressRemaining').textContent = remaining + ' fresh left';
+
+        var logged = isTonightLogged();
+        var nightNum = usedCount < 8 ? usedCount + 1 : 8;
+        document.getElementById('progressSub').textContent = state.cycleComplete
+          ? 'Cycle complete (8 / 8)'
+          : (logged ? 'Logged \u00b7 ' + usedCount + ' / 8 used' : 'Night ' + nightNum + ' of 8');
+
+        // Sheets counter
+        var sheetsDay = getSheetsDayNumber(dInfo.iso);
+        var sheetsEl = document.getElementById('sheetsText');
+        if (sheetsDay > state.sheetsCycleDays) {
+          sheetsEl.innerHTML = 'Sheets: <span class="sheets-due">Day ' + sheetsDay + ' of ' + state.sheetsCycleDays + ' (overdue)</span>';
+        } else if (sheetsDay === state.sheetsCycleDays) {
+          sheetsEl.innerHTML = 'Sheets: <span class="sheets-due">Day ' + sheetsDay + ' of ' + state.sheetsCycleDays + ' (due today)</span>';
+        } else {
+          sheetsEl.textContent = 'Sheets: Day ' + sheetsDay + ' of ' + state.sheetsCycleDays;
+        }
+
+        document.getElementById('cycleBanner').style.display = state.cycleComplete ? 'block' : 'none';
+
+        // Hero card
+        var heroCard = document.getElementById('heroCard');
+        var heroEyebrow = document.getElementById('heroEyebrow');
+        var heroSvgWrap = document.getElementById('heroSvgWrap');
+        var heroPillowName = document.getElementById('heroPillowName');
+        var heroSideBadge = document.getElementById('heroSideBadge');
+        var heroSideDesc = document.getElementById('heroSideDesc');
+        var heroNext = document.getElementById('heroNext');
+        var heroWarning = document.getElementById('heroWarning');
+        var doneBtn = document.getElementById('doneBtn');
+
+        var cur = getSurfaceInfo(state.currentIndex);
+        var nextIdx = findNextUnused(state.currentIndex);
+        var warningMsg = '';
+
+        heroCard.className = 'hero';
+        doneBtn.className = 'btn-primary';
+        doneBtn.style.background = '';
+        doneBtn.style.color = '';
+        heroSideBadge.style.background = '';
+        heroSideBadge.style.color = '';
+        heroCard.style.borderColor = '';
+
+        if (state.cycleComplete) {
+          if (!isRed) {
+            heroCard.style.borderColor = '#eab308';
+            heroSideBadge.style.background = '#eab308';
+            heroSideBadge.style.color = '#1e1b04';
+            doneBtn.style.background = '#eab308';
+            doneBtn.style.color = '#1e1b04';
+          }
+          heroEyebrow.textContent = logged ? 'Logged Tonight \u2713 \u00b7 Cycle Finished' : 'Cycle Finished';
+          heroSvgWrap.innerHTML = buildPillowSvg('#eab308', '\u2713');
+          heroPillowName.textContent = 'Swap Cases';
+          heroSideBadge.textContent = 'All 8 used';
+          heroSideDesc.textContent = 'Put fresh pillowcases on all 4 pillows to restart.';
+          heroNext.textContent = 'Next cycle starts at ' + state.pillows[0].name + ' \u00b7 Side A';
+          doneBtn.textContent = 'Start Fresh Cycle \u21ba';
+        } else if (logged && state.history.length > 0) {
+          var lastEntry = state.history[0];
+          heroCard.className = 'hero logged';
+          heroEyebrow.textContent = 'Logged Tonight \u2713';
+          heroSvgWrap.innerHTML = buildPillowSvg('#2f855a', '\u2713');
+          heroPillowName.textContent = lastEntry.name;
+          heroSideBadge.textContent = 'Side ' + lastEntry.side + ' (Done)';
+          if (!isRed) {
+            heroSideBadge.style.background = isLight ? '#16a34a' : '#2f855a';
+            heroSideBadge.style.color = '#f0fdf4';
+          }
+          heroSideDesc.textContent = lastEntry.sideLabel;
+          heroNext.textContent = 'Tomorrow: ' + cur.name + ' \u00b7 Side ' + cur.side;
+          doneBtn.className = doneConfirming ? 'btn-primary confirming' : 'btn-primary logged-btn';
+          doneBtn.textContent = doneConfirming ? 'Tap Again to Log Next Night' : 'Already Logged (Tap to Advance)';
+        } else {
+          if (!isRed) {
+            heroCard.style.borderColor = cur.color;
+            heroSideBadge.style.background = cur.color;
+            heroSideBadge.style.color = '#0b1220';
+            doneBtn.style.background = cur.color;
+            doneBtn.style.color = '#0b1220';
+          }
+          heroEyebrow.textContent = 'Tonight\u2019s Surface';
+          heroSvgWrap.innerHTML = buildPillowSvg(cur.color, cur.side);
+          heroPillowName.textContent = cur.name;
+          heroSideBadge.textContent = 'Side ' + cur.side;
+          heroSideDesc.textContent = cur.sideLabel;
+
+          if (nextIdx !== -1 && nextIdx !== state.currentIndex) {
+            var nxt = getSurfaceInfo(nextIdx);
+            heroNext.textContent = 'Up next: ' + nxt.name + ' \u00b7 Side ' + nxt.side;
+          } else {
+            heroNext.textContent = 'Last fresh surface before wash day!';
+          }
+
+          doneBtn.textContent = 'Mark Tonight Done \u2192';
+
+          if (state.used[String(state.currentIndex)]) {
+            warningMsg = 'This side was already used on ' + state.used[String(state.currentIndex)] + '.';
+          }
+        }
+
+        if (warningMsg) {
+          heroWarning.textContent = warningMsg;
+          heroWarning.style.display = 'block';
+        } else {
+          heroWarning.style.display = 'none';
+        }
+
+        document.getElementById('undoBtn').disabled = state.undoStack.length === 0;
+
+        renderDailyChecks();
+
+        // 2x2 Pillow Grid
+        var gridHtml = '';
+        for (var p = 0; p < 4; p++) {
+          var pillow = state.pillows[p];
+          var isActivePillow = (!state.cycleComplete && !logged && Math.floor(state.currentIndex / 2) === p);
+          var borderCol = isRed
+            ? (isActivePillow ? '#992222' : '#360d0d')
+            : (isActivePillow ? pillow.color : (isLight ? '#cbd5e1' : '#243040'));
+          var dotCol = isRed ? '#8f2424' : pillow.color;
+
+          gridHtml += '<div class="pillow-col"><div class="pillow-card" style="border-color:' + borderCol + ';">';
+          gridHtml += '<div class="pillow-card-head">';
+          gridHtml += '<span class="color-dot" style="background:' + dotCol + ';"></span>';
+          gridHtml += '<span class="pillow-card-title">' + escapeHtml(pillow.name) + '</span>';
+          gridHtml += '</div><div class="sides-row clearfix">';
+
+          for (var s = 0; s < 2; s++) {
+            var idx = p * 2 + s;
+            var isUsed = Boolean(state.used[String(idx)]);
+            var isCurrent = (!state.cycleComplete && state.currentIndex === idx);
+            var sideLetter = s === 0 ? 'A' : 'B';
+            var cue = s === 0 ? pillow.sideA : pillow.sideB;
+
+            var cls = 'side-btn';
+            var inlineStyle = '';
+            var stateText = 'Fresh';
+            var stateColor = isRed ? '#8f2828' : '#94a3b8';
+
+            if (isCurrent) {
+              inlineStyle = isRed ? 'border:2px solid #992222;' : ('border:2px solid ' + pillow.color + ';');
+              stateText = logged ? 'Up Next' : 'Tonight';
+              stateColor = isRed ? '#cc3b3b' : pillow.color;
+            } else if (isUsed) {
+              cls += ' used';
+              stateText = 'Used \u00b7 ' + state.used[String(idx)];
+              stateColor = isRed ? '#5c1818' : '#6b7c93';
+            } else {
+              stateColor = isRed ? '#8f2828' : (isLight ? '#0f766e' : '#6ee7b7');
+            }
+
+            gridHtml += '<div class="side-col">';
+            gridHtml += '<button type="button" class="' + cls + '" data-idx="' + idx + '" style="' + inlineStyle + '">';
+            gridHtml += '<div class="side-btn-top">Side ' + sideLetter + '</div>';
+            gridHtml += '<div class="side-btn-cue">' + escapeHtml(cue) + '</div>';
+            gridHtml += '<div class="side-btn-state" style="color:' + stateColor + ';">' + escapeHtml(stateText) + '</div>';
+            gridHtml += '</button></div>';
+          }
+
+          gridHtml += '</div></div></div>';
+        }
+
+        var gridEl = document.getElementById('pillowGrid');
+        gridEl.innerHTML = gridHtml;
+
+        var sideBtns = gridEl.getElementsByTagName('button');
+        for (var b = 0; b < sideBtns.length; b++) {
+          sideBtns[b].onclick = function () {
+            if (isClickBlocked()) { return; }
+            var picked = parseInt(this.getAttribute('data-idx'), 10);
+            selectSurface(picked);
+          };
+        }
+
+        // History
+        var histBox = document.getElementById('historyBox');
+        if (state.history.length === 0) {
+          histBox.innerHTML = '<div class="empty-msg">No nights logged yet. Tap &ldquo;Mark Tonight Done&rdquo; after picking a surface.</div>';
+        } else {
+          var histHtml = '';
+          for (var h = 0; h < state.history.length; h++) {
+            var item = state.history[h];
+            histHtml += '<div class="history-item clearfix">';
+            histHtml += '<strong>' + escapeHtml(item.name) + '</strong> &middot; Side ' + escapeHtml(item.side);
+            histHtml += ' <span style="font-size:12px; opacity:0.7;">(' + escapeHtml(item.sideLabel) + ')</span>';
+            histHtml += '<span class="history-date">' + escapeHtml(item.date) + '</span>';
+            histHtml += '</div>';
+          }
+          histBox.innerHTML = histHtml;
+        }
+
+        document.getElementById('storageNote').textContent = storageAvailable
+          ? 'Saved locally on this device \u00b7 Day rolls over at ' + state.rolloverHour + ':00 AM.'
+          : 'Private browsing / storage disabled \u2014 progress will not persist after closing.';
+
+        updateIdleDisplay();
+      }
+
+      function cancelDoneConfirm() {
+        doneConfirming = false;
+        if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
+      }
+
+      function commitTonightDone() {
+        cancelDoneConfirm();
+        checkRollover();
+        pushUndo();
+        var dInfo = getSleepDateInfo();
+        var doneIdx = state.currentIndex;
+        var info = getSurfaceInfo(doneIdx);
+
+        state.used[String(doneIdx)] = dInfo.short;
+        state.lastLoggedSleepDate = dInfo.iso;
+        state.history.unshift({
+          idx: doneIdx,
+          name: info.name,
+          side: info.side,
+          sideLabel: info.sideLabel,
+          date: dInfo.full,
+          iso: dInfo.iso
+        });
+        if (state.history.length > 20) {
+          state.history.pop();
+        }
+
+        var nextIdx = findNextUnused(doneIdx);
+        if (nextIdx === -1) {
+          state.cycleComplete = true;
+          state.currentIndex = 0;
+        } else {
+          state.cycleComplete = false;
+          state.currentIndex = nextIdx;
+        }
+
+        saveState();
+        render();
+      }
+
+      function handleDoneClick() {
+        if (isClickBlocked()) { return; }
+        checkRollover();
+        if (state.cycleComplete) {
+          doReset();
+          return;
+        }
+        if (isTonightLogged()) {
+          if (!doneConfirming) {
+            doneConfirming = true;
+            render();
+            doneTimer = setTimeout(function () {
+              cancelDoneConfirm();
+              render();
+            }, 4000);
+          } else {
+            commitTonightDone();
+          }
+          return;
+        }
+        commitTonightDone();
+      }
+
+      function selectSurface(idx) {
+        checkRollover();
+        if (!state.cycleComplete && state.currentIndex === idx && !isTonightLogged()) {
+          return;
+        }
+        cancelDoneConfirm();
+        pushUndo();
+        state.currentIndex = idx;
+        state.cycleComplete = false;
+        if (isTonightLogged()) {
+          state.lastLoggedSleepDate = '';
+        }
+        saveState();
+        render();
+      }
+
+      function doUndo() {
+        if (isClickBlocked() || state.undoStack.length === 0) {
+          return;
+        }
+        cancelDoneConfirm();
+        var snap = state.undoStack.pop();
+        state.currentIndex = snap.currentIndex;
+        state.used = snap.used;
+        state.cycleComplete = snap.cycleComplete;
+        state.history = snap.history;
+        state.lastLoggedSleepDate = typeof snap.lastLoggedSleepDate === 'string' ? snap.lastLoggedSleepDate : '';
+        saveState();
+        render();
+      }
+
+      function doReset() {
+        cancelDoneConfirm();
+        pushUndo();
+        state.used = {};
+        state.cycleComplete = false;
+        state.currentIndex = 0;
+        state.lastLoggedSleepDate = '';
+        cancelResetConfirm();
+        saveState();
+        render();
+      }
+
+      function cancelResetConfirm() {
+        resetConfirming = false;
+        if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+        var btn = document.getElementById('resetBtn');
+        btn.className = 'btn-secondary';
+        btn.textContent = 'Fresh Cases (Reset)';
+      }
+
+      function handleResetClick() {
+        if (isClickBlocked()) { return; }
+        if (!resetConfirming) {
+          resetConfirming = true;
+          var btn = document.getElementById('resetBtn');
+          btn.className = 'btn-secondary confirming';
+          btn.textContent = 'Tap Again to Reset';
+          resetTimer = setTimeout(cancelResetConfirm, 4000);
+        } else {
+          doReset();
+        }
+      }
+
+      function cancelSheetsConfirm() {
+        sheetsConfirming = false;
+        if (sheetsTimer) { clearTimeout(sheetsTimer); sheetsTimer = null; }
+        var btn = document.getElementById('sheetsResetBtn');
+        btn.className = 'btn-small sheets-btn';
+        btn.textContent = 'Fresh Sheets';
+      }
+
+      function handleSheetsReset() {
+        if (isClickBlocked()) { return; }
+        if (!sheetsConfirming) {
+          sheetsConfirming = true;
+          var btn = document.getElementById('sheetsResetBtn');
+          btn.className = 'btn-small sheets-btn confirming';
+          btn.textContent = 'Confirm Fresh?';
+          sheetsTimer = setTimeout(cancelSheetsConfirm, 4000);
+        } else {
+          cancelSheetsConfirm();
+          state.sheetsStartIso = getSleepDateInfo().iso;
+          saveState();
+          render();
+        }
+      }
+
+      /* Idle Red-Shift Clock */
+      function updateIdleDisplay() {
+        var now = new Date();
+        var h = now.getHours();
+        var m = pad2(now.getMinutes());
+        if (state.clock24h) {
+          document.getElementById('idleTime').textContent = pad2(h) + ':' + m;
+          document.getElementById('idleAmPm').textContent = '';
+        } else {
+          var ampm = h >= 12 ? 'PM' : 'AM';
+          var h12 = h % 12;
+          if (h12 === 0) { h12 = 12; }
+          document.getElementById('idleTime').textContent = h12 + ':' + m;
+          document.getElementById('idleAmPm').textContent = ampm;
+        }
+
+        document.getElementById('idleDate').textContent = DAYS[now.getDay()] + ' ' + MONTHS[now.getMonth()] + ' ' + now.getDate();
+
+        var overlay = document.getElementById('idleOverlay');
+        overlay.className = 'idle-overlay dim-' + state.clockDim;
+
+        var badgeText = '';
+        if (state.cycleComplete) {
+          badgeText = 'All 8 used \u00b7 Swap cases';
+        } else if (isTonightLogged() && state.history.length > 0) {
+          var nxt = getSurfaceInfo(state.currentIndex);
+          badgeText = '\u2713 ' + state.history[0].name + ' \u00b7 ' + state.history[0].side + '  |  Next: ' + nxt.name + ' \u00b7 ' + nxt.side;
+        } else {
+          var cur = getSurfaceInfo(state.currentIndex);
+          badgeText = 'Tonight: ' + cur.name + ' \u00b7 Side ' + cur.side;
+        }
+        document.getElementById('idlePillow').textContent = badgeText;
+
+        // Quiet AM reminder only between rollover hour and 12:59 PM if unchecked
+        var amText = '';
+        if (h >= state.rolloverHour && h < 13) {
+          var left = [];
+          for (var i = 0; i < 2; i++) {
+            if (!state.morningChecks[i]) {
+              left.push(state.morningItems[i]);
+            }
+          }
+          if (left.length > 0) {
+            amText = 'Morning: ' + left.join(' \u00b7 ');
+          }
+        }
+        document.getElementById('idleMorning').textContent = amText;
+      }
+
+      function applyPixelShift() {
+        var off = SHIFT_OFFSETS[shiftIdx];
+        var el = document.getElementById('idleShift');
+        var tr = 'translate(' + off[0] + 'px, ' + off[1] + 'px)';
+        el.style.webkitTransform = tr;
+        el.style.transform = tr;
+      }
+
+      function enterIdleClock() {
+        if (isIdle) { return; }
+        isIdle = true;
+        shiftIdx = 0;
+        lastShiftMs = (new Date()).getTime();
+        applyPixelShift();
+        updateIdleDisplay();
+        document.getElementById('idleOverlay').style.display = 'block';
+      }
+
+      function wakeFromIdle(e) {
+        if (e && e.preventDefault) { e.preventDefault(); }
+        if (e && e.stopPropagation) { e.stopPropagation(); }
+        if (!isIdle) { return; }
+        isIdle = false;
+        ignoreClicksUntil = (new Date()).getTime() + 450;
+        lastActivityMs = (new Date()).getTime();
+        document.getElementById('idleOverlay').style.display = 'none';
+      }
+
+      function noteActivity() {
+        if (!isIdle) {
+          lastActivityMs = (new Date()).getTime();
+        }
+      }
+
+      function tick() {
+        var rolled = checkRollover();
+        if (rolled) {
+          render();
+        }
+        updateIdleDisplay();
+
+        var nowMs = (new Date()).getTime();
+        if (settingsOpen) {
+          lastActivityMs = nowMs;
+          return;
+        }
+        if (!isIdle && state.idleSeconds > 0 && (nowMs - lastActivityMs) >= (state.idleSeconds * 1000)) {
+          enterIdleClock();
+        }
+        if (isIdle && (nowMs - lastShiftMs) >= 600000) {
+          lastShiftMs = nowMs;
+          shiftIdx = (shiftIdx + 1) % SHIFT_OFFSETS.length;
+          applyPixelShift();
+        }
+      }
+
+      /* Settings & Backup */
+      function buildExportJson() {
+        var copy = cloneObj(state);
+        delete copy.undoStack;
+        return JSON.stringify(copy, null, 2);
+      }
+
+      function setBackupStatus(msg, isErr) {
+        var el = document.getElementById('backupStatus');
+        el.textContent = msg || '';
+        el.className = isErr ? 'backup-status err' : 'backup-status';
+      }
+
+      function populateSettings() {
+        document.getElementById('optRollover').value = String(state.rolloverHour);
+        document.getElementById('optIdle').value = String(state.idleSeconds);
+        document.getElementById('optClock24').value = state.clock24h ? '1' : '0';
+        document.getElementById('optClockDim').value = String(state.clockDim);
+        document.getElementById('optSheetsDays').value = String(state.sheetsCycleDays);
+
+        document.getElementById('optMorning0').value = state.morningItems[0];
+        document.getElementById('optMorning1').value = state.morningItems[1];
+        document.getElementById('optBedtime0').value = state.bedtimeItems[0];
+        document.getElementById('optBedtime1').value = state.bedtimeItems[1];
+        document.getElementById('optBedtime2').value = state.bedtimeItems[2];
+
+        tempColors = [];
+        var html = '';
+        for (var i = 0; i < 4; i++) {
+          var p = state.pillows[i];
+          tempColors.push(p.color);
+          html += '<div class="editor-row">';
+          html += '<label class="editor-label" for="pName' + i + '">Pillow ' + (i + 1) + ' Name</label>';
+          html += '<input type="text" class="text-input" id="pName' + i + '" value="' + escapeHtml(p.name) + '">';
+          html += '<div class="swatch-row">';
+          for (var c = 0; c < PALETTE.length; c++) {
+            var col = PALETTE[c];
+            var sel = (col === p.color) ? ' selected' : '';
+            html += '<span class="swatch' + sel + '" data-p="' + i + '" data-col="' + col + '" style="background:' + col + ';"></span>';
+          }
+          html += '</div>';
+          html += '<div class="input-pair clearfix">';
+          html += '<div class="input-col"><label class="editor-label" for="pSideA' + i + '">Side A Cue</label>';
+          html += '<input type="text" class="text-input" id="pSideA' + i + '" value="' + escapeHtml(p.sideA) + '"></div>';
+          html += '<div class="input-col"><label class="editor-label" for="pSideB' + i + '">Side B Cue</label>';
+          html += '<input type="text" class="text-input" id="pSideB' + i + '" value="' + escapeHtml(p.sideB) + '"></div>';
+          html += '</div></div>';
+        }
+        var container = document.getElementById('pillowEditors');
+        container.innerHTML = html;
+
+        var swatches = container.getElementsByTagName('span');
+        for (var s = 0; s < swatches.length; s++) {
+          if (swatches[s].className.indexOf('swatch') === 0) {
+            swatches[s].onclick = function () {
+              var pi = parseInt(this.getAttribute('data-p'), 10);
+              var pickedCol = this.getAttribute('data-col');
+              tempColors[pi] = pickedCol;
+              var all = container.getElementsByTagName('span');
+              for (var k = 0; k < all.length; k++) {
+                if (parseInt(all[k].getAttribute('data-p'), 10) === pi) {
+                  all[k].className = all[k].getAttribute('data-col') === pickedCol ? 'swatch selected' : 'swatch';
+                }
+              }
+            };
+          }
+        }
+
+        document.getElementById('backupText').value = buildExportJson();
+        setBackupStatus('', false);
+        cancelImportConfirm();
+      }
+
+      function closeSettings() {
+        settingsOpen = false;
+        document.getElementById('settingsPanel').style.display = 'none';
+        document.getElementById('settingsBtn').textContent = 'Edit';
+        noteActivity();
+      }
+
+      function toggleSettings() {
+        if (isClickBlocked()) { return; }
+        if (!settingsOpen) {
+          settingsOpen = true;
+          populateSettings();
+          document.getElementById('settingsPanel').style.display = 'block';
+          document.getElementById('settingsBtn').textContent = 'Close';
+        } else {
+          closeSettings();
+        }
+      }
+
+      function saveSettings() {
+        if (isClickBlocked()) { return; }
+        var rh = parseInt(document.getElementById('optRollover').value, 10);
+        if (rh === 4 || rh === 5 || rh === 6) { state.rolloverHour = rh; }
+        var idle = parseInt(document.getElementById('optIdle').value, 10);
+        if (idle === 0 || idle === 20 || idle === 30 || idle === 60) { state.idleSeconds = idle; }
+        state.clock24h = document.getElementById('optClock24').value === '1';
+        var dim = parseInt(document.getElementById('optClockDim').value, 10);
+        if (dim === 1 || dim === 2 || dim === 3) { state.clockDim = dim; }
+
+        var sd = parseInt(document.getElementById('optSheetsDays').value, 10);
+        if (!isNaN(sd) && sd >= 1 && sd <= 90) { state.sheetsCycleDays = sd; }
+
+        state.morningItems = [
+          trimStr(document.getElementById('optMorning0').value) || 'Water',
+          trimStr(document.getElementById('optMorning1').value) || 'Medication'
+        ];
+        state.bedtimeItems = [
+          trimStr(document.getElementById('optBedtime0').value) || 'Alarm set',
+          trimStr(document.getElementById('optBedtime1').value) || 'Water',
+          trimStr(document.getElementById('optBedtime2').value) || 'Charger / plug'
+        ];
+
+        for (var i = 0; i < 4; i++) {
+          state.pillows[i].name = trimStr(document.getElementById('pName' + i).value) || ('Pillow ' + (i + 1));
+          state.pillows[i].sideA = trimStr(document.getElementById('pSideA' + i).value) || 'Side A';
+          state.pillows[i].sideB = trimStr(document.getElementById('pSideB' + i).value) || 'Side B';
+          state.pillows[i].color = tempColors[i] || PALETTE[i];
+        }
+
+        state.lastCheckDateIso = getSleepDateInfo().iso;
+        saveState();
+        closeSettings();
+        render();
+      }
+
+      function cancelImportConfirm() {
+        importConfirming = false;
+        if (importTimer) { clearTimeout(importTimer); importTimer = null; }
+        var btn = document.getElementById('importBackupBtn');
+        btn.className = 'btn-secondary';
+        btn.textContent = 'Import JSON';
+      }
+
+      function handleImportBackup() {
+        if (isClickBlocked()) { return; }
+        var rawText = trimStr(document.getElementById('backupText').value);
+        if (!rawText) {
+          setBackupStatus('Paste backup JSON first.', true);
+          return;
+        }
+        var parsed;
+        try {
+          parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object' || !parsed.pillows) {
+            setBackupStatus('Invalid backup format (missing pillows).', true);
+            return;
+          }
+        } catch (e) {
+          setBackupStatus('Could not parse JSON. Check formatting.', true);
+          return;
+        }
+
+        if (!importConfirming) {
+          importConfirming = true;
+          var btn = document.getElementById('importBackupBtn');
+          btn.className = 'btn-secondary confirming';
+          btn.textContent = 'Tap to Replace';
+          setBackupStatus('Tap "Tap to Replace" to overwrite current data.', false);
+          importTimer = setTimeout(cancelImportConfirm, 4500);
+        } else {
+          cancelImportConfirm();
+          state = normalizeState(parsed);
+          saveState();
+          populateSettings();
+          render();
+          setBackupStatus('Backup restored and saved locally.', false);
+        }
+      }
+
+      function handleClearHistory() {
+        if (isClickBlocked()) { return; }
+        var btn = document.getElementById('clearHistoryBtn');
+        if (!clearConfirming) {
+          clearConfirming = true;
+          btn.className = 'btn-secondary confirming';
+          btn.textContent = 'Tap Again to Clear';
+          clearTimer = setTimeout(function () {
+            clearConfirming = false;
+            btn.className = 'btn-secondary';
+            btn.textContent = 'Clear Night Log';
+          }, 4000);
+        } else {
+          clearConfirming = false;
+          if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+          btn.className = 'btn-secondary';
+          btn.textContent = 'Clear Night Log';
+          pushUndo();
+          state.history = [];
+          saveState();
+          render();
+        }
+      }
+
+      var state = loadState();
+      checkRollover();
+
+      document.getElementById('doneBtn').onclick = handleDoneClick;
+      document.getElementById('undoBtn').onclick = doUndo;
+      document.getElementById('resetBtn').onclick = handleResetClick;
+      document.getElementById('sheetsResetBtn').onclick = handleSheetsReset;
+      document.getElementById('settingsBtn').onclick = toggleSettings;
+      document.getElementById('closeSettingsBtn').onclick = closeSettings;
+      document.getElementById('saveSettingsBtn').onclick = saveSettings;
+      document.getElementById('clearHistoryBtn').onclick = handleClearHistory;
+
+      document.getElementById('clockBtn').onclick = function () {
+        if (isClickBlocked()) { return; }
+        enterIdleClock();
+      };
+
+      document.getElementById('themeBtn').onclick = function () {
+        if (isClickBlocked()) { return; }
+        var nextIdx = (THEMES.indexOf(state.theme) + 1) % THEMES.length;
+        state.theme = THEMES[nextIdx];
+        saveState();
+        render();
+      };
+
+      document.getElementById('refreshBackupBtn').onclick = function () {
+        document.getElementById('backupText').value = buildExportJson();
+        setBackupStatus('Refreshed with latest saved state.', false);
+      };
+
+      document.getElementById('selectBackupBtn').onclick = function () {
+        var area = document.getElementById('backupText');
+        area.focus();
+        area.select();
+        if (area.setSelectionRange) {
+          area.setSelectionRange(0, area.value.length);
+        }
+        setBackupStatus('Selected — tap Copy.', false);
+      };
+
+      document.getElementById('importBackupBtn').onclick = handleImportBackup;
+
+      var idleOverlay = document.getElementById('idleOverlay');
+      idleOverlay.onclick = wakeFromIdle;
+      idleOverlay.ontouchend = wakeFromIdle;
+
+      document.addEventListener('touchstart', noteActivity, false);
+      document.addEventListener('mousedown', noteActivity, false);
+      document.addEventListener('keydown', noteActivity, false);
+      document.addEventListener('scroll', noteActivity, false);
+      document.addEventListener('input', noteActivity, false);
+
+      render();
+      setInterval(tick, 5000);
+    })();
+  </script>
+</body>
+</html>
